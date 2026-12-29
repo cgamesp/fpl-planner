@@ -18,7 +18,7 @@ jobs:
       - name: Run pipeline
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
-        run: python3 fpl-planner-auto/auto_run.py 83048
+        run: python3 auto_run.py 83048
       - name: Commit updated data and report
         run: |
           git config user.name "fpl-bot"
