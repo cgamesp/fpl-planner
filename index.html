@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8">
+<title>Planeador da FPL</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1812);--ink:light-dark(#10201a,#eef5f0);--mut:light-dark(#53645c,#a3b5ab);--line:light-dark(#d5ded9,#2a3b32);--soft:light-dark(#eef4f0,#16261d);--pitch:#1d7a46;--pitch2:#1a7041;--acc:#ffd60a;--good:light-dark(#0d6b39,#6fdc9b);--bad:light-dark(#b3261e,#ff9d94)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,50px)}h2{font-size:30px}h3{font-size:21px}
+p{margin:0;max-width:70ch}.mut{color:var(--mut)}small,.sm{font-size:14px}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+header{background:var(--pitch);color:#fff}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;padding:12px 14px;border-bottom:4px solid transparent}
+nav a[aria-current]{border-color:var(--acc)}
+.top{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:end;justify-content:space-between;padding-block:18px 20px}
+.top p{color:#e2f2e8}.kpi{display:flex;gap:24px}.kpi b{display:block;font:700 28px/1 "Barlow Condensed","Arial Narrow",sans-serif}.kpi span{font-size:14px;color:#e2f2e8}
+section{padding-block:26px 40px}section[hidden]{display:none}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.pitch{position:relative;background:repeating-linear-gradient(var(--pitch) 0 12.5%,var(--pitch2) 12.5% 25%);border-radius:8px;overflow:hidden;color:#fff;padding:14px 6px 0}
+.pitch>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.row{position:relative;display:flex;justify-content:center;gap:4px;margin-bottom:10px}
+.pl{flex:0 1 112px;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:4px 0;min-height:44px;text-align:center;position:relative;line-height:1.2}
+.pl svg{width:46px;height:42px;display:block;margin:auto}
+.pl b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#0d1812;color:#fff;border-radius:3px 3px 0 0;padding:2px 4px;margin-top:3px}
+.pl i{display:block;font-style:normal;font-size:13px;background:#fff;color:#10201a;border-radius:0 0 3px 3px;padding:2px;white-space:nowrap;overflow:hidden}
+.pl.new b{background:var(--acc);color:#10201a}
+.pl em{position:absolute;top:0;left:calc(50% + 14px);background:var(--acc);color:#10201a;border-radius:50%;width:24px;height:24px;font:700 14px/24px Barlow,Arial;text-align:center}
+.bench{background:#10201acc;margin:0 -6px;padding:10px 6px 12px;position:relative}.bench .row{margin:0}
+.btn,select,input{font:500 16px Barlow,Arial,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--mut);border-radius:6px;min-height:44px;padding:6px 12px}
+.btn{cursor:pointer;font-weight:600}.btn.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;box-shadow:0 0 0 2px #10201a}
+.tr{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr) auto;gap:8px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.tr b{display:block}.tr button{background:none;border:0;font:inherit;color:inherit;text-align:left;padding:0;cursor:pointer;min-height:44px}
+.plus{color:var(--good);font-weight:700}.neg{color:var(--bad);font-weight:700}
+.weeks{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(142px,1fr);gap:8px;overflow-x:auto;padding:4px 3px 8px}
+.wk{text-align:left;background:var(--soft);border:2px solid transparent;border-radius:8px;padding:12px;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.wk[aria-pressed=true]{border-color:var(--ink);background:var(--bg)}.wk .num{font-size:30px}.wk small{line-height:1.35}
+.tag{background:var(--acc);color:#10201a;font-weight:700;font-size:14px;border-radius:4px;padding:1px 8px;align-self:start}
+.ctl{display:flex;flex-wrap:wrap;gap:12px}.ctl label{font-size:14px;color:var(--mut);display:grid;gap:4px}.ctl input[type=number]{width:92px}
+.alts{display:grid;gap:10px}.alt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}.bar{grid-column:1/-1;height:8px;background:var(--soft);border-radius:4px}.bar i{display:block;height:100%;background:var(--pitch);border-radius:4px}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mut);font-weight:600;font-size:14px}
+th button{all:unset;cursor:pointer;padding:6px 0}th button:focus-visible{outline:3px solid var(--acc)}th[aria-sort] button{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.l{text-align:left}.scroll{overflow-x:auto}td.g{background:color-mix(in srgb,var(--pitch) calc(var(--v)*1%),transparent)}
+td button.nm{background:none;border:0;color:inherit;font:600 15px Barlow,Arial;padding:6px 0;cursor:pointer;text-align:left}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:16px}.box{background:var(--soft);border-radius:8px;padding:16px;display:grid;gap:8px;align-content:start}
+.box .num{font-size:36px}.stack>*+*{margin-top:14px}
+.odds input{width:74px;min-height:40px;padding:4px 6px;text-align:center}
+dialog{border:0;border-radius:10px;background:var(--bg);color:var(--ink);max-width:560px;width:calc(100% - 24px);padding:20px;box-shadow:0 10px 50px #0008}dialog::backdrop{background:#0009}
+.warn{background:var(--acc);color:#10201a;padding:10px 14px;border-radius:6px}
+#busy{position:fixed;inset:auto 16px 16px auto;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;font-weight:600}#busy[hidden]{display:none}
+ul{margin:0;padding-left:20px;max-width:75ch}li+li{margin-top:6px}
+
+.seg{display:flex;gap:6px;overflow-x:auto;padding:3px}.seg button{flex:none}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) 52px 58px;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.pr>b,.pr>span:nth-child(3){text-align:right}.pr small{color:var(--mut);display:block;line-height:1.3}.pr .bar{height:6px}
+.tl{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}.tl div{background:var(--soft);border-radius:6px;padding:8px;font-size:14px;line-height:1.3;display:grid;gap:4px;align-content:start}.tl .on{outline:2px solid var(--ink);outline-offset:-2px}.tl .num{font-size:24px}
+@media(max-width:600px){table{font-size:14px}.pl b{font-size:13px}.pl svg{width:38px;height:35px}.kpi{gap:18px}}
+</style></head><body>
+<header><div class="w"><nav id="nav"><a href="#plano">Plano</a><a href="#chips">Chips</a><a href="#jogadores">Jogadores</a><a href="#jogos">Jogos e odds</a><a href="#modelo">Como funciona</a></nav>
+<div class="top"><div><h1 id="title">A carregar os dados…</h1><p id="sub"></p></div><div class="kpi" id="kpi"></div></div></div></header>
+<main class="w">
+<section id="s-plano" class="stack">
+ <div id="notice"></div>
+ <div class="two"><div><div class="pitch" id="pitch"></div></div>
+  <div class="stack"><div id="moves"></div><div id="altbox"></div></div></div>
+ <p id="chipline"></p>
+ <h2>Jornada a jornada</h2><div class="weeks" id="weeks"></div>
+ <h2>Ajustar o plano</h2>
+ <div class="ctl">
+  <label>Jornadas a planear<select id="hz"><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option></select></label>
+  <label>Transferências com custo (−4)<select id="hits"><option value="0">Nunca</option><option value="1">Até 1 por jornada</option><option value="2">Até 2 por jornada</option></select></label>
+  <label>Transferências grátis<input id="ft" type="number" min="0" max="5"></label>
+  <label>Dinheiro no banco (£M)<input id="bank" type="number" step="0.1" min="0"></label>
+  <label>Ler as odds de jogador como<select id="op"><option value="0">Odds de quem é titular</option><option value="1">Já incluem poder ser suplente</option></select></label>
+  <label>&nbsp;<button class="btn" id="reset">Repor tudo</button></label></div>
+ <p class="sm mut" id="rules"></p>
+ <p class="sm mut" id="online" hidden>Esta versão não vai buscar dados sozinha. Para os atualizar, corre `python3 server.py 83048` no teu computador.</p>
+ <div id="local" hidden class="ctl"><label>ID da equipa<input id="eid" type="number" style="width:130px"></label><label>Chave do The Odds API (opcional)<input id="okey" type="password" autocomplete="off"></label><label>&nbsp;<button class="btn p" id="refresh">Atualizar dados agora</button></label></div>
+</section>
+<section id="s-chips" class="stack" hidden></section>
+<section id="s-jogadores" class="stack" hidden><h2>Pontos esperados por jogador</h2><p>Toca num jogador para ver as probabilidades de marcar, assistir e não sofrer golos que explicam a previsão.</p>
+ <div class="ctl"><label>Procurar<input id="q" type="search" placeholder="Nome"></label><label>Posição<select id="fp"><option value="0">Todas</option><option value="1">Guarda-redes</option><option value="2">Defesas</option><option value="3">Médios</option><option value="4">Avançados</option></select></label><label>Equipa<select id="ftm"></select></label><label>Preço máximo (£M)<input id="fc" type="number" step="0.5" min="3.5"></label></div>
+ <div class="scroll"><table id="ptab"></table></div><button class="btn" id="more">Mostrar mais</button></section>
+<section id="s-jogos" class="stack" hidden></section>
+<section id="s-modelo" class="stack" hidden></section>
+</main><dialog id="dlg"></dialog><div id="busy" role="status" hidden>A calcular…</div>
+<script src="engine.js"></script>
+<script>{
+const $ = i => document.getElementById(i), E = FPLEngine, esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const f1 = x => x.toLocaleString('pt-PT', {minimumFractionDigits: 1, maximumFractionDigits: 1}), sg = x => (x >= 0 ? '+' : '−') + f1(Math.abs(x)), pc = x => Math.round(x * 100) + '%', mo = c => '£' + f1(c / 10);
+const POS = ['', 'GR', 'DEF', 'MED', 'AVA'], CH = {wildcard: 'Wildcard', freehit: 'Free Hit', bboost: 'Bench Boost', '3xc': 'Triple Captain'};
+const KIT = {ARS:['#e0121b','#fff'],AVL:['#7a1f3d','#9ccbee'],BOU:['#d3171e','#111'],BRE:['#e30613','#fff'],BHA:['#0a57b8','#fff'],CHE:['#0b3d9c','#0b3d9c'],COV:['#74c3ee','#74c3ee'],CRY:['#1b458f','#d1202f'],EVE:['#113a9a','#fff'],FUL:['#fff','#111'],HUL:['#f5a11c','#111'],IPS:['#2358b5','#fff'],LEE:['#fff','#ffd100'],LIV:['#c8102e','#c8102e'],MCI:['#7fb9e6','#fff'],MUN:['#da1020','#111'],NEW:['#111','#fff'],NFO:['#dd1021','#dd1021'],TOT:['#fff','#132257'],SUN:['#e2142d','#fff']};
+let D, PR, PL, N = {}, T = {}, wk = 0, sort = 'tot', lim = 40, CP = null, job = 0, S;
+const KEY = 'fpl-planner-v1', DEF = () => ({hz: 6, hits: 1, chips: {}, ban: [], lock: [], over: {}, odds: {}, ft: null, bank: null, sq: null, cup: null, op: 0});
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({gen: D.gen, S, CP: CP && CP.key !== D.cplan?.key ? CP : null})); } catch (e) {} };
+const cup = () => S.cup || E.cupDefault(D);
+const cpKey = () => D.gen + JSON.stringify([S.chips, S.ban, S.lock, S.over, S.odds, S.ft, S.bank, S.sq ? 1 : 0, S.cup]) + (S.op ? 'op' : '');
+const shirt = t => { const [a, b] = KIT[T[t].s] || ['#888', '#fff']; return `<svg viewBox="0 0 46 42" aria-hidden="true"><path d="M15 3 4 9 1 20l8 2 1-3v21h26V19l1 3 8-2-3-11L31 3c-3 5-13 5-16 0Z" fill="${a}"/><path d="M4 9 1 20l8 2 2-13zM42 9l3 11-8 2-2-13z" fill="${b}"/><path d="M28 5v35h8V19l1 3 8-2-3-11z" fill="#000" opacity=".12"/><path d="M15 3c3 5 13 5 16 0" fill="none" stroke="${b}" stroke-width="2.5"/></svg>`; };
+const oppTxt = (id, g) => { const x = PR.X[id].det[g]; return x ? x.map(q => T[q.opp].s + (q.home ? ' (C)' : ' (F)')).join(', ') : 'sem jogo'; };
+const when = s => new Date(s).toLocaleString('pt-PT', {weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'});
+const names = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' e ' + a.at(-1);
+
+function solve() {
+  const d = {...D, odds: D.odds.map(o => S.odds[o.h + '_' + o.a] ? {...o, x: S.odds[o.h + '_' + o.a], src: 'editado por ti', ou: o.ou, bt: null} : o), fixtures: E.applyCups(D, cup()).fixtures};
+  const e = S.sq ? {...D.entry, ...S.sq} : {...D.entry}; if (S.ft !== null) e.ft = S.ft; if (S.bank !== null) e.bank = S.bank;
+  d.entry = e; PR = E.project(d, {horizon: S.hz, over: S.over, oddsPlay: S.op});
+  if (!CP && D.cplan && D.cplan.key === cpKey()) CP = D.cplan;
+  const chips = {}, want = {}; if (CP) for (const c of CP.chips) want[c.c] = c.gw;
+  Object.assign(want, S.chips); for (const c in want) if (want[c] >= PR.from && want[c] <= PR.to) chips[want[c]] = c;
+  const o = {ban: S.ban, lock: S.lock, maxHits: S.hits, chips}; PL = E.plan(d, PR, o); PL.d = d; PL.o = o; wk = Math.min(wk, PL.weeks.length - 1);
+}
+function run() { $('busy').hidden = false; setTimeout(() => { try { solve(); render(); save(); } finally { $('busy').hidden = true; } }, 30); }
+
+function render() {
+  const w0 = PL.weeks[0], e = PL.d.entry, ev = D.events.find(x => x.id === PR.from);
+  const inn = w0.tr.map(t => N[t[1]].n);
+  $('title').textContent = `Jornada ${w0.gw}: ${inn.length ? names(inn) + (inn.length > 1 ? ' entram' : ' entra') : 'não mexer na equipa'}, ${N[w0.cap].n} a capitão`;
+  $('sub').textContent = `${D.entry.name}. Prazo: ${when(ev.dl)}. Dados de ${new Date(D.gen).toLocaleString('pt-PT', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})}.`;
+  $('kpi').innerHTML = `<div><b>${f1(w0.pts)}</b><span>pontos esperados</span></div><div><b>${e.ft}</b><span>transf. grátis</span></div><div><b>${mo(e.bank)}</b><span>no banco</span></div>`;
+  const old = Date.now() > new Date(ev.dl), age = (Date.now() - new Date(D.gen)) / 36e5;
+  $('notice').innerHTML = old ? '<p class="warn">O prazo desta jornada já passou. É preciso atualizar os dados.</p>' : age > 36 ? '<p class="warn">Estes dados têm mais de um dia e meio. Atualiza antes de decidir, porque odds e lesões mudam.</p>' : '';
+  $('hz').value = S.hz; $('op').value = S.op ? 1 : 0; $('hits').value = S.hits; $('ft').value = e.ft; $('bank').value = (e.bank / 10).toFixed(1);
+  const nb = S.ban.map(i => N[i].n), nl = S.lock.map(i => N[i].n), no = Object.keys(S.over).map(i => N[i].n);
+  $('rules').textContent = [nl.length && 'Nunca vender: ' + nl.join(', '), nb.length && 'Não comprar: ' + nb.join(', '), no.length && 'Titularidade alterada: ' + no.join(', ')].filter(Boolean).join('. ') || 'Toca num jogador para o bloquear, evitar ou alterar a probabilidade de ser titular.';
+  const dv = e.squad.map(s => N[s.id]).filter(p => p.st !== 'a' && (p.nw || p.ch !== null));
+  if (dv.length) $('notice').innerHTML += `<p class="warn" style="margin-top:8px;max-width:none"><b>Em dúvida na tua equipa:</b> ${dv.map(p => esc(p.n) + (p.nw ? ' (' + esc(p.nw) + ')' : '')).join(', ')}. Confirma antes do prazo: o plano pode mudar.</p>`;
+  $('chipline').innerHTML = !e.chips2.length ? '' : CP ? `<b>Plano de chips:</b> ${CP.chips.map(c => CH[c.c] + ' na jornada ' + c.gw).join(', ')}. <a href="#chips" style="color:inherit">Ver porquê</a>` : '<a href="#chips" style="color:inherit"><b>Planear os chips até à jornada 38</b></a>';
+  week(); view();
+}
+function week() {
+  const w = PL.weeks[wk], isNew = new Set(w.chip === 'freehit' ? [] : w.tr.map(t => t[1])), g = w.gw;
+  const card = id => { const x = PR.X[id].gw[g] || 0; return `<button class="pl${isNew.has(id) ? ' new' : ''}" data-p="${id}">${shirt(N[id].t)}${id === w.cap ? `<em title="Capitão">${w.chip === '3xc' ? '3' : 'C'}</em>` : id === w.vc ? '<em title="Vice-capitão" style="background:#fff">V</em>' : ''}<b>${esc(N[id].n)}</b><i>${f1(x)} · ${esc(oppTxt(id, g))}</i></button>`; };
+  $('pitch').innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" stroke="#fff" stroke-opacity=".45"><g vector-effect="non-scaling-stroke" stroke-width=".4"><path d="M3 2H97V120H3zM28 2V15H72V2M40 2V7H60V2M3 62H97"/><ellipse cx="50" cy="62" rx="13" ry="9"/></g></svg>` + [1, 2, 3, 4].map(p => `<div class="row">${w.xi.filter(i => N[i].p === p).map(card).join('')}</div>`).join('') + `<div class="bench"><div class="row">${w.bench.map(card).join('')}</div></div>`;
+  $('moves').innerHTML = `<h2>Jornada ${g}</h2><p class="mut">${f1(w.pts)} pontos esperados, capitão ${esc(N[w.cap].n)}.${w.chip ? ' <b>' + CH[w.chip] + ' ativo.</b>' : ''}</p>` + (w.chip === 'freehit' ? '<p style="margin-top:10px">A equipa no relvado vale só para esta jornada. Depois voltas à tua equipa.</p>' : w.tr.length ? w.tr.map(([o, i]) => {
+    const dl = PL.C.gws.reduce((s, q) => s + (q < g ? 0 : (PR.X[i].gw[q] || 0) - (PR.X[o].gw[q] || 0)), 0);
+    return `<div class="tr"><button data-p="${o}"><b>${esc(N[o].n)}</b><small class="mut">sai · ${mo(N[o].c)}</small></button><span aria-hidden="true">→</span><button data-p="${i}"><b>${esc(N[i].n)}</b><small class="mut">entra · ${mo(N[i].c)}</small></button><span class="${dl >= 0 ? 'plus' : 'neg'}" title="Diferença de pontos esperados até à jornada ${PR.to}">${sg(dl)}</span></div>`; }).join('') + `<p class="sm mut">Diferença de pontos esperados entre os dois jogadores até à jornada ${PR.to}. ${w.hits ? `Inclui ${w.hits} transferência(s) paga(s), −${4 * w.hits} pontos. ` : ''}Ficam ${mo(w.bank)} no banco.</p>` + (wk === 0 && !w.chip ? '<p style="margin-top:10px"><button class="btn" id="done">Já fiz estas transferências</button></p>' : '') : '<p style="margin-top:10px">Sem transferências: guarda-se para a jornada seguinte.</p>');
+  const A = PL.alts, top = A[0].h, lo = Math.min(...A.map(a => a.h)) - 2;
+  $('altbox').innerHTML = wk ? '' : `<h3>E se fizer outro número de transferências?</h3><p class="sm mut" style="margin:6px 0 12px">Total esperado até à jornada ${PR.to}, contando custos e transferências guardadas. Diferenças abaixo de 2 pontos são, na prática, um empate.</p><div class="alts">` + A.map(a => `<div class="alt"><span><b>${a.n0 === 0 ? 'Nenhuma' : a.n0 === 1 ? '1 transferência' : a.n0 + ' transferências'}</b> <span class="mut sm">${a.path[0].tr.map(([o, i]) => esc(N[o].n) + ' → ' + esc(N[i].n)).join('; ')}</span></span><b>${a === A[0] ? 'melhor' : sg(a.h - top)}</b><div class="bar"><i style="width:${(a.h - lo) / (top - lo) * 100}%"></i></div></div>`).join('') + '</div>';
+  $('weeks').innerHTML = PL.weeks.map((q, i) => `<button class="wk" data-w="${i}" aria-pressed="${i === wk}"><b>Jornada ${q.gw}</b><span class="num">${f1(q.pts)}</span>${q.chip ? `<span class="tag">${CH[q.chip]}</span>` : ''}<small>C: ${esc(N[q.cap].n)}</small><small class="mut">${q.chip === 'freehit' ? 'Equipa só para esta jornada' : q.chip === 'wildcard' ? q.tr.length + ' trocas' : q.tr.length ? q.tr.map(([o, z]) => esc(N[o].n) + ' → ' + esc(N[z].n)).join('<br>') : 'Guardar transferência'}</small></button>`).join('');
+  if ($('done')) $('done').onclick = () => { const s = PL.best.path[0], c = PL.d.entry, buy = Object.fromEntries(c.squad.map(x => [x.id, x.buy])); S.sq = {squad: s.ids.map(i => ({id: i, buy: buy[i] ?? N[i].c}))}; S.bank = s.bank; S.ft = Math.max(0, c.ft - s.tr.length); run(); };
+}
+
+function chips() {
+  const el = $('s-chips'), e = PL.d.entry, key = cpKey(), mine = ++job;
+  if (!e.chips2.length) { el.innerHTML = '<h2>Já usaste todos os chips</h2>'; return; }
+  if (!CP || CP.key !== key) {
+    if (D.cplan && D.cplan.key === key) CP = D.cplan;
+    else {
+      el.innerHTML = '<h2>A testar calendários de chips…</h2><p>Para cada calendário, refaço o plano de transferências até à jornada 38. Demora cerca de 20 segundos.</p><div class="bar" style="max-width:420px"><i id="cpb" style="width:2%"></i></div>';
+      const g = E.chipPlan(PL.d, {pin: S.chips, ban: S.ban, lock: S.lock, over: S.over, oddsPlay: S.op}), step = () => {
+        if (mine !== job) return; const r = g.next();
+        if (!r.done) { if ($('cpb')) $('cpb').style.width = Math.max(2, r.value * 100) + '%'; return setTimeout(step, 0); }
+        CP = {...r.value, key}; run();
+      };
+      setTimeout(step, 30); return;
+    }
+  }
+  const sc = cup(), cc = D.cups.cc, fa = D.cups.fa, WHY = {
+    bboost: c => `No banco: ${c.bench.map(i => esc(N[i].n)).join(', ')}.`, '3xc': c => `Capitão: ${esc(N[c.cap].n)} (${esc(opp(c.cap, c.gw))}).`,
+    freehit: c => `Equipa só para essa jornada, com ${esc(N[c.cap].n)} a capitão.`, wildcard: c => `Refaz a equipa com ${c.tr.length} trocas, a preparar as jornadas seguintes.`};
+  const opp = (id, g) => PL.d.fixtures.filter(f => f.gw === g && (f.h === N[id].t || f.a === N[id].t)).map(f => f.h === N[id].t ? T[f.a].s + ' (C)' : T[f.h].s + ' (F)').join(' e ') || 'sem jogo';
+  const tms = (g, n) => (CP.cnt[g] || []).filter(x => n ? x[1] > 1 : !x[1]).map(x => T[x[0]].s).join(', '), opts = (v, L) => L.map(t => `<option value="${t}" ${t === v ? 'selected' : ''}>${esc(T[t].n)}</option>`).join(''), mx = Math.max(...CP.weeks.map(w => w.pts));
+  const all = D.teams.map(t => t.id);
+  el.innerHTML = `<h2>${CP.chips.length ? 'Plano: ' + names(CP.chips.map(c => CH[c.c] + ' na ' + c.gw)) : 'Sem chips no plano'}</h2>
+  <p>Em conjunto, os chips acrescentam cerca de ${Math.round(CP.gain)} pontos esperados até ao fim da época. ${PR.from < 20 ? 'Ficam disponíveis a partir da jornada 20, por isso não há nada a ativar já. ' : ''}${e.chips1.length ? '<b>Ainda tens chips da primeira volta (' + e.chips1.map(c => CH[c]).join(', ') + '), que se perdem no prazo da jornada 19.</b>' : ''}</p>
+  <div class="g3">${CP.chips.map(c => `<div class="box"><h3>${CH[c.c]}</h3><span class="num">Jornada ${c.gw}</span><b class="plus">${sg(c.gain)} pontos</b><span class="sm">${CP.cnt[c.gw] ? (tms(c.gw, 1) ? 'Jornada dupla esperada: ' + tms(c.gw, 1) + '. ' : 'Sem jogo: ' + tms(c.gw, 0) + '. ') : ''}${WHY[c.c](c)}</span>${c.alt.length ? `<span class="sm mut">Alternativas: ${c.alt.map(([g, v]) => 'jornada ' + g + ' (' + sg(v) + ')').join(', ')}</span>` : ''}</div>`).join('')}</div>
+  <h3>Escolher as jornadas</h3><div class="ctl">${e.chips2.map(c => `<label>${CH[c]}<select data-chip="${c}" id="chip-${c}"><option value="">Automático</option><option value="0" ${S.chips[c] === 0 ? 'selected' : ''}>Não usar</option>${CP.weeks.filter(w => w.gw >= 20).map(w => `<option value="${w.gw}" ${S.chips[c] === w.gw ? 'selected' : ''}>Jornada ${w.gw}</option>`).join('')}</select></label>`).join('')}</div>
+  <h3>Pontos esperados até à jornada 38</h3><div class="tl">${CP.weeks.map(w => `<div class="${w.chip ? 'on' : ''}"><span>J${w.gw}</span><span class="num">${Math.round(w.pts)}</span><span class="bar"><i style="width:${w.pts / mx * 100}%"></i></span>${w.chip ? `<span class="tag">${CH[w.chip]}</span>` : ''}${tms(w.gw, 1) ? '<b>Dupla</b>' : tms(w.gw, 0) ? '<b>Em branco</b>' : ''}</div>`).join('')}</div>
+  <h3>Hipótese para as taças</h3><p>As jornadas duplas e em branco ainda não estão marcadas. A final da Taça da Liga cai na jornada ${cc.gw} e as meias-finais da FA Cup na jornada ${fa.gw}: quem lá chegar tem o jogo adiado. Assumo que são repostos nas jornadas ${cc.to} e ${fa.to}, como preveem os sites de FPL, e que passam as equipas mais fortes. Muda aqui e o plano é refeito.</p>
+  <div class="ctl">${cc.ties.map((t, i) => `<label>Finalista da Taça da Liga<select data-cup="cc" data-i="${i}" id="cc${i}">${opts(sc.cc[i], t)}</select></label>`).join('')}${sc.fa.map((t, i) => `<label>Semifinalista da FA Cup<select data-cup="fa" data-i="${i}" id="fa${i}">${opts(t, all)}</select></label>`).join('')}</div>
+  <p class="sm mut">Testei ${CP.tested} calendários, cada um com o seu plano de transferências. Diferenças abaixo de 3 pontos são um empate. Volta a ver isto depois das meias-finais da Taça da Liga (semana de 1 de fevereiro) e dos quartos de final da FA Cup (3 de abril), quando as equipas forem conhecidas.</p>`;
+}
+
+const pOf = (id, g, k) => 1 - (PR.X[id].det[g] || []).reduce((s, q) => s * (1 - q[k]), 1);
+
+function players() {
+  const q = $('q').value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), p = +$('fp').value, t = +$('ftm').value, c = +$('fc').value * 10, mine = new Set(PL.d.entry.squad.map(s => s.id)), g = PL.C.gws;
+  const R = D.players.filter(x => (!p || x.p === p) && (!t || x.t === t) && (!c || x.c <= c) && (!q || (x.fn + ' ' + x.n).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(q))).map(x => { const tot = E.sum(g.map(k => PR.X[x.id].gw[k] || 0)); return {x, tot, val: tot / x.c * 10, c: x.c, mg: pOf(x.id, g[0], 'pG'), ma: pOf(x.id, g[0], 'pA'), pS: PR.R[x.id].pS, ...Object.fromEntries(g.map(k => ['g' + k, PR.X[x.id].gw[k] || 0]))}; });
+  R.sort((a, b) => b[sort] - a[sort]);
+  const cols = [['c', 'Preço'], ['tot', 'Total'], ['val', 'Por £M'], ['mg', 'Marca J' + g[0]], ['ma', 'Assiste J' + g[0]], ...g.map(k => ['g' + k, 'J' + k])];
+  $('ptab').innerHTML = `<thead><tr><th class="l">Jogador</th>${cols.map(([k, n]) => `<th ${sort === k ? 'aria-sort="descending"' : ''}><button data-s="${k}">${n}</button></th>`).join('')}</tr></thead><tbody>${R.slice(0, lim).map(r => `<tr><td class="l"><button class="nm" data-p="${r.x.id}">${esc(r.x.n)}</button>${mine.has(r.x.id) ? ' <span class="tag sm">teu</span>' : ''}<br><small class="mut">${T[r.x.t].s} · ${POS[r.x.p]}${r.x.st !== 'a' ? ' · <span class="neg">' + esc(r.x.nw.split(' - ')[0]) + '</span>' : ''}</small></td><td>${mo(r.c)}</td><td><b>${f1(r.tot)}</b></td><td>${f1(r.val)}</td><td>${pc(r.mg)}</td><td>${pc(r.ma)}</td>${g.map(k => `<td class="g" style="--v:${Math.max(0, Math.min(55, (r['g' + k] - 2) * 14))}" title="${esc(oppTxt(r.x.id, k))}">${f1(r['g' + k])}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  $('more').hidden = R.length <= lim;
+}
+
+function games() {
+  const el = $('s-jogos'), src = [...new Set(D.odds.map(o => o.src))];
+  el.innerHTML = `<h2>O que dizem as casas de apostas</h2><p>Há odds para ${D.odds.length} jogos${src.length ? ' (' + src.map(esc).join(', ') + ')' : ''}. Podes alterar as odds 1, X e 2 e o plano é recalculado. Nos jogos ainda sem odds, uso a força das equipas estimada com os golos esperados da época e com as odds conhecidas.</p>` +
+  PL.C.gws.map(g => `<h3>Jornada ${g}</h3><div class="scroll"><table class="odds"><tr><th class="l">Jogo</th><th>1</th><th>X</th><th>2</th><th>Golos esperados</th><th>Baliza a zero casa</th><th>Baliza a zero fora</th></tr>${PR.fixtures.filter(f => f.gw === g).sort((a, b) => a.ko < b.ko ? -1 : 1).map(f => { const o = PL.d.odds.find(o => o.h === f.h && o.a === f.a), k = f.h + '_' + f.a; return `<tr><td class="l"><b>${T[f.h].s} – ${T[f.a].s}</b><br><small class="mut">${o ? esc(o.src) : 'estimado'}</small></td>${[0, 1, 2].map(i => o ? `<td><input type="number" step="0.05" min="1.01" aria-label="Odd ${['1', 'X', '2'][i]} ${T[f.h].s}–${T[f.a].s}" id="o-${k}-${i}" data-o="${k}" data-i="${i}" value="${o.x[i]}"></td>` : `<td class="mut">${pc([f.pr.h, f.pr.d, f.pr.a][i])}</td>`).join('')}<td>${f1(f.lh)} – ${f1(f.la)}</td><td>${pc(Math.exp(-f.la))}</td><td>${pc(Math.exp(-f.lh))}</td></tr>`; }).join('')}</table></div>`).join('');
+}
+
+function model() {
+  const el = $('s-modelo'); el.innerHTML = '<h2>A testar o modelo com as jornadas passadas…</h2>';
+  setTimeout(() => {
+    const b = E.backtest(D), R = [['Este modelo (sem odds)', b.model], ['Média de pontos da época', b.avg], ['Forma, últimos 4 jogos', b.form]], mx = Math.max(...b.dec.flat());
+    el.innerHTML = `<h2>${b.model.rmse < Math.min(b.avg.rmse, b.form.rmse) ? 'Nas jornadas passadas, o modelo errou menos do que a média e a forma' : 'Nas jornadas passadas, o modelo não bateu os métodos simples'}</h2>
+    <p>Previ cada jornada, da ${b.from} à ${b.to}, só com dados anteriores a ela: ${b.n.toLocaleString('pt-PT')} previsões. Este teste não inclui odds, porque não tenho as odds antigas de cada jogador.</p>
+    <div class="scroll"><table><tr><th class="l">Método</th><th>Erro típico (RMSE)</th><th>Erro médio</th><th>Correlação</th></tr>${R.map(([n, r]) => `<tr><td class="l">${n}</td><td>${r.rmse.toFixed(2).replace('.', ',')}</td><td>${r.mae.toFixed(2).replace('.', ',')}</td><td>${r.corr.toFixed(2).replace('.', ',')}</td></tr>`).join('')}</table></div>
+    <h3>Quando o modelo prevê mais, os jogadores fazem mesmo mais</h3><div class="alts">${b.dec.map(([m, y]) => `<div class="alt"><span>Previsto ${f1(m)}</span><b>real ${f1(y)}</b><div class="bar"><i style="width:${y / mx * 100}%"></i></div></div>`).join('')}</div>
+    <p>Uma jornada isolada tem muita sorte à mistura: o erro típico ronda os ${f1(b.model.rmse)} pontos por jogador. O plano serve para decidir melhor ao longo de muitas jornadas, não para acertar numa.</p>
+    <h2>Como chega aos pontos</h2><ul>
+    <li><b>Golos de cada equipa.</b> As odds de resultado, mais/menos golos e ambas marcam são convertidas em probabilidades, sem a margem da casa, e daí em golos esperados.</li>
+    <li><b>Golos do jogador.</b> As odds de marcador de cada jogador pesam 85%, já sem a margem da casa. Os outros 15% vêm da quota do jogador nos golos esperados da equipa durante a época.</li>
+    <li><b>Assistências.</b> As odds de fazer uma assistência pesam 80% e as estatísticas da época 20%.</li>
+    <li><b>Odds e titularidade.</b> Se o jogador não entrar em campo, a aposta é devolvida, por isso multiplico sempre pela probabilidade de jogar. Leio a odd como a de um titular, porque as odds dos suplentes estão ao nível das dos titulares. Podes mudar esta leitura em «Ajustar o plano».</li>
+    <li><b>Jornadas ainda sem odds.</b> Uso a quota do jogador na equipa, corrigida em 70% (golos) e 60% (assistências) pelo que dizem as odds já conhecidas.</li>
+    <li><b>Defesas, ações defensivas, bónus e cartões.</b> Ritmo por 90 minutos na época, com mais peso nos jogos recentes.</li>
+    <li><b>Minutos.</b> Probabilidade de ser titular pelos últimos jogos, lesões e castigos indicados pela FPL. É a parte mais incerta. Podes corrigi-la tocando no jogador.</li></ul>
+    <h2>Regras da FPL 2026/27 usadas</h2><ul>
+    <li>15 jogadores (2 GR, 5 DEF, 5 MED, 3 AVA), máximo de 3 por clube. Na venda, recebes metade da valorização.</li>
+    <li>Golo: GR 10, DEF 6, MED 5, AVA 4. Assistência 3. Baliza a zero: GR e DEF 4, MED 1. Dois golos sofridos: −1 para GR e DEF. Três defesas: 1.</li>
+    <li>Ações defensivas: 2 pontos com 10 para defesas, ou 12 para médios e avançados.</li>
+    <li>Uma transferência grátis por jornada, acumulável até 5. Cada uma a mais custa 4 pontos.</li>
+    <li>Dois conjuntos de Wildcard, Free Hit, Bench Boost e Triple Captain. O primeiro acaba no prazo da jornada 19.</li></ul>
+    <p class="sm mut">Fontes: dados oficiais da FPL, <a href="https://www.premierleague.com/en/news/4679873/all-you-need-to-know-about-changes-to-fpl-for-202627" style="color:inherit">Premier League</a>${D.stats ? ', <a href="https://github.com/olbauday/FPL-Core-Insights" style="color:inherit">FPL Core Insights</a>' : ''} e ${esc([...new Set(D.odds.map(o => o.src))].join(', '))}.</p>`;
+  }, 30);
+}
+
+function why(id, g) { // probabilidades e pontos de cada acontecimento, jogo a jogo
+  const p = N[id], D2 = PR.X[id].det[g] || [], PT = {gol: [0, 10, 6, 5, 4][p.p], cs: [0, 4, 4, 1, 0][p.p]};
+  if (!D2.length) return '<p>A equipa não joga nesta jornada.</p>';
+  return D2.map(q => {
+    const src = (o, w) => o ? `Odd ${o[0].toFixed(2).replace('.', ',')}: ${pc(o[1])} se ${S.op ? 'entrar em campo' : 'for titular'}. Estatísticas da época: ${pc(o[2])}` : w, c2 = 1 - Math.exp(-q.lo) * (1 + q.lo), sv3 = 1 - Math.exp(-q.svL) * (1 + q.svL + q.svL ** 2 / 2);
+    const none = q.od ? 'Sem odd para este jogador, só estatísticas' : 'Ainda sem odds para este jogo, estimado', tm = q.od ? 'Pelas odds do jogo' : 'Estimado pela força das equipas';
+    const rows = [
+      ['Ser titular', q.pS, null, q.pB > .02 ? `Entrar do banco: ${pc(q.pB)}` : ''], ['Jogar 60 minutos ou mais', q.p60, q.c.app, '1 ponto por jogar, 2 a partir dos 60 minutos'],
+      ['Marcar', q.pG, q.c.gol, src(q.od?.g, none) + `. Vale ${PT.gol} pontos`], ['Marcar 2 ou mais', q.pG2, null, 'Já contado na linha de cima'],
+      ['Assistir', q.pA, q.c.ast, src(q.od?.a, none) + '. Vale 3 pontos'], ['Marcar ou assistir', q.pGA, null, ''],
+      ...(p.p < 4 ? [['A equipa não sofrer golos', Math.exp(-q.lo), q.c.cs, `${tm}. Vale ${PT.cs} ponto${PT.cs > 1 ? 's' : ''} com 60 minutos`]] : []), ['A equipa sofrer pelo menos 1 golo', 1 - Math.exp(-q.lo), null, `Golos sofridos esperados: ${f1(q.lo)}`],
+      ...(p.p < 3 ? [['A equipa sofrer 2 ou mais', c2, q.c.gc, '−1 ponto por cada 2 golos sofridos']] : []), ...(p.p === 1 ? [['Fazer 3 ou mais defesas', sv3 * q.pS, q.c.sv, `Defesas esperadas: ${f1(q.svL)}`]] : []),
+      ...(p.p > 1 ? [['Pontos por ações defensivas', q.dcP * q.pS, q.c.dc, `${p.p === 2 ? 10 : 12} ou mais cortes, desarmes, interceções${p.p === 2 ? '' : ' e recuperações'}. Vale 2 pontos`]] : []),
+      ['Ver um cartão amarelo', q.pY, q.c.crt, ''], ['Pontos de bónus', null, q.c.bon, 'Média esperada, de 0 a 3']];
+    const NM = {app: 'minutos', gol: 'golos', ast: 'assistências', cs: 'baliza a zero', sv: 'defesas', dc: 'ações defensivas', bon: 'bónus'}, top = Object.entries(q.c).filter(x => NM[x[0]] && x[1] > .15).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    return `<div><h3>${esc(T[q.opp].n)} ${q.home ? '(casa)' : '(fora)'}: ${f1(q.t)} pontos</h3><p class="sm" style="margin:6px 0">${top.length ? 'Vêm sobretudo de ' + names(top.map(([k, v]) => NM[k] + ' (' + f1(v) + ')')) + '. ' : ''}A equipa deve marcar ${f1(q.lt)} golos.</p><div class="pr sm mut"><span></span><span style="text-align:right">Prob.</span><span>Pontos</span></div>${rows.filter(([, v, x]) => v === null || v >= .01 || Math.abs(x || 0) >= .05).map(([n, v, x, t]) => `<div class="pr"><span>${n}${t ? `<small>${t}</small>` : ''}</span><b>${v === null ? '' : pc(v)}</b><span class="${x === null ? 'mut' : x < -.04 ? 'neg' : ''}">${x === null ? '' : sg(Math.abs(x) < .05 ? 0 : x)}</span>${v === null ? '' : `<div class="bar"><i style="width:${v * 100}%"></i></div>`}</div>`).join('')}</div>`;
+  }).join('');
+}
+function dialog(id) {
+  const p = N[id], r = PR.R[id], dl = $('dlg'), mine = PL.d.entry.squad.some(s => s.id === id), st = S.over[id] ? S.over[id].start : r.pS, G = PL.C.gws; let g = PL.weeks[wk].gw;
+  dl.innerHTML = `<div class="stack"><div><h2>${esc(p.fn)}</h2><p class="mut">${esc(T[p.t].n)} · ${POS[p.p]} · ${mo(p.c)} · ${p.pts} pontos na época · escolhido por ${f1(p.sel)}%</p></div>${p.nw ? `<p class="warn">${esc(p.nw)}</p>` : ''}
+  <div class="seg" id="dg"></div><div id="dw" class="stack"></div>
+  <label style="display:grid;gap:6px">Mudar a probabilidade de ser titular: <b id="sv">${pc(st)}</b><input type="range" id="sr" min="0" max="100" value="${Math.round(st * 100)}" style="padding:0"></label>
+  <div class="ctl">${mine ? `<button class="btn" data-a="lock">${S.lock.includes(id) ? 'Permitir vender' : 'Nunca vender'}</button>` : ''}<button class="btn" data-a="ban">${S.ban.includes(id) ? 'Permitir comprar' : 'Não comprar'}</button>${S.over[id] ? '<button class="btn" data-a="un">Repor titularidade</button>' : ''}<button class="btn p" data-a="x">Fechar</button></div></div>`;
+  const show = () => { $('dg').innerHTML = G.map(k => `<button class="btn" data-g="${k}" aria-pressed="${k === g}">J${k} · ${f1(PR.X[id].gw[k] || 0)}</button>`).join(''); $('dw').innerHTML = why(id, g); }; show();
+  $('dg').onclick = e => { const b = e.target.closest('[data-g]'); if (b) { g = +b.dataset.g; show(); $('dg').querySelector(`[data-g="${g}"]`).focus(); } };
+  dl.showModal();
+  $('sr').oninput = e => $('sv').textContent = e.target.value + '%'; $('sr').onchange = e => { S.over[id] = {start: e.target.value / 100}; dl.dataset.ch = 1; };
+  dl.onclick = e => { const a = e.target.dataset.a, tg = k => { S[k] = S[k].includes(id) ? S[k].filter(x => x !== id) : [...S[k], id]; dl.dataset.ch = 1; }; if (e.target === dl || a === 'x') return dl.close(); if (!a) return; if (a === 'un') { delete S.over[id]; dl.dataset.ch = 1; } else tg(a); dl.close(); };
+  dl.onclose = () => { if (dl.dataset.ch) { delete dl.dataset.ch; run(); } };
+}
+function view() {
+  const V = ['plano', 'chips', 'jogadores', 'jogos', 'modelo'], h = location.hash.slice(1), v = V.includes(h) ? h : 'plano';
+  for (const x of V) $('s-' + x).hidden = x !== v;
+  for (const a of $('nav').children) a.hash === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+  if (PL) ({chips, jogadores: players, jogos: games, modelo: model}[v] || (() => {}))();
+}
+addEventListener('hashchange', () => { view(); scrollTo(0, 0); });
+document.addEventListener('click', e => { const p = e.target.closest('[data-p]'), w = e.target.closest('[data-w]'), s = e.target.closest('[data-s]'); if (p) dialog(+p.dataset.p); else if (w) { wk = +w.dataset.w; const x = $('weeks').scrollLeft; week(); $('weeks').scrollLeft = x; } else if (s) { sort = s.dataset.s; players(); } });
+document.addEventListener('change', e => { const t = e.target; if (t.dataset.chip) { for (const c in S.chips) if (+t.value && S.chips[c] == t.value) delete S.chips[c]; if (t.value) S.chips[t.dataset.chip] = +t.value; else delete S.chips[t.dataset.chip]; run(); } if (t.dataset.cup) { const c = cup(), n = {cc: c.cc.slice(), fa: c.fa.slice()}, L = n[t.dataset.cup], v = +t.value, k = L.indexOf(v); if (k >= 0) L[k] = L[t.dataset.i]; L[t.dataset.i] = v; S.cup = n; run(); } if (t.dataset.o && +t.value > 1) { const o = PL.d.odds.find(o => o.h + '_' + o.a === t.dataset.o), x = o.x.slice(); x[t.dataset.i] = +t.value; S.odds[t.dataset.o] = x; run(); } });
+$('op').onchange = e => { S.op = +e.target.value; run(); }; $('hz').onchange = e => { S.hz = +e.target.value; run(); }; $('hits').onchange = e => { S.hits = +e.target.value; run(); };
+$('ft').onchange = e => { S.ft = Math.max(0, Math.min(5, Math.round(+e.target.value))); run(); }; $('bank').onchange = e => { S.bank = Math.max(0, Math.round(e.target.value * 10)); run(); };
+$('reset').onclick = () => { S = DEF(); wk = 0; run(); }; for (const i of ['q', 'fp', 'ftm', 'fc']) $(i).oninput = () => { lim = 40; players(); }; $('more').onclick = () => { lim += 60; players(); };
+$('refresh').onclick = async () => { const b = $('refresh'); b.disabled = true; b.textContent = 'A recolher dados…'; try { const r = await fetch('api/refresh', {method: 'POST', body: JSON.stringify({entry: $('eid').value, key: $('okey').value})}), j = await r.json(); if (!r.ok) throw Error(j.error); start(j); } catch (x) { $('notice').innerHTML = `<p class="warn">Não consegui atualizar: ${esc(x.message)}</p>`; } b.disabled = false; b.textContent = 'Atualizar dados agora'; };
+function start(d) {
+  D = d; CP = null; N = Object.fromEntries(D.players.map(p => [p.id, p])); T = Object.fromEntries(D.teams.map(t => [t.id, t])); S = DEF();
+  try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { S = {...S, ...o.S}; CP = o.gen === D.gen ? o.CP || null : null; if (o.gen !== D.gen) Object.assign(S, {sq: null, ft: null, bank: null, odds: {}}); for (const k of ['ban', 'lock']) S[k] = S[k].filter(i => N[i]); for (const i in S.over) if (!N[i]) delete S.over[i]; } } catch (e) {}
+  $('ftm').innerHTML = '<option value="0">Todas</option>' + D.teams.map(t => `<option value="${t.id}">${esc(t.n)}</option>`).join(''); $('eid').value = D.entry.id; run();
+}
+fetch('data/bundle.json').then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(start).catch(e => { $('title').textContent = 'Não consegui carregar os dados'; $('sub').textContent = String(e.message || e); });
+// o botão de atualizar só existe quando a página é servida pelo server.py do ZIP
+const online = () => { $('online').hidden = false; };
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) fetch('api/ping').then(r => r.ok ? r.json() : null).then(j => { if (j && j.fpl) $('local').hidden = false; else online(); }).catch(online); else online();
+}</script></body></html>
